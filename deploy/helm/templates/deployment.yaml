@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "proofmesh.fullname" . }}
+  labels:
+    app: {{ include "proofmesh.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "proofmesh.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "proofmesh.name" . }}
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["serve", "--config", "configs/default.yaml",
+                 "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PM_RUN_MODE
+              value: {{ .Values.config.runMode | quote }}
+            - name: PM_RUN_MAX_STEPS
+              value: {{ .Values.config.maxSteps | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: runs
+              mountPath: /data
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: runs
+          persistentVolumeClaim:
+            claimName: {{ include "proofmesh.fullname" . }}
+      {{- end }}

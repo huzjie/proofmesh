@@ -1,0 +1,52 @@
+# The reference configuration.
+#
+# Every number in the README was produced with this file.  If you change
+# something here and a published figure moves, that is a finding - record it in
+# reports/ rather than quietly updating the number.
+
+run:
+  name: default
+  seed: 20261205
+  mode: verified          # strict | verified | exploratory
+  max_steps: 240
+  max_cost_usd: 30.0
+  max_wall_s: 600.0
+  stop_on_first_accept: true
+
+policy:
+  frontier: gap_weighted  # dfs | breadth_first | gap_weighted | cost_aware | random
+  branch_factor: 2
+  branch_adaptive: true
+  refute_rounds: 2
+  refute_rate: 1.0
+  repair_depth: 3
+  max_attempts: 12
+  unreachable_grace: 12
+  abstain_when_unclosed: true
+
+agents:
+  prover:    {skill: 0.62, temperature: 0.8, cost_per_step: 0.031}
+  verifier:  {skill: 0.80, temperature: 0.1, cost_per_step: 0.008}
+  refuter:   {skill: 0.58, temperature: 0.9, cost_per_step: 0.026}
+  repairer:  {skill: 0.66, temperature: 0.6, cost_per_step: 0.019}
+  scaler:    {skill: 0.72, temperature: 0.5, cost_per_step: 0.014}
+
+kernels:
+  deep_search: 1
+  breadth: 1
+  strictness: 1.0
+
+verify:
+  max_depth: 64
+  require_all_steps: true
+  numeric_tolerance: 1.0e-9
+  allow_oracle: true
+  layers: local,numeric,global
+
+report:
+  dir: reports
+  include_trace: false
+
+store:
+  kind: memory            # memory | filesystem
+  root: null

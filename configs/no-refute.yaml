@@ -1,0 +1,8 @@
+# Refutation disabled.
+#
+# The ablation that removes the counterexample search.  Keep it as a file rather
+# than an ad-hoc flag so that a reader can reproduce the row in the ablation
+# table without guessing which field to zero out.
+policy:
+  refute_rate: 0.0
+  refute_rounds: 0

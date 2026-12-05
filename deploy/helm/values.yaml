@@ -1,0 +1,31 @@
+# Defaults are deliberately modest.  A proof-search harness at rest needs almost
+# nothing; the cost is in the model calls, and those are bounded by the config's
+# own budget fields rather than by the container.
+
+replicaCount: 1
+
+image:
+  repository: proofmesh
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+config:
+  # Passed through as PM_RUN_MODE; the config file supplies everything else.
+  runMode: verified
+  maxSteps: 240
+
+persistence:
+  enabled: true
+  size: 1Gi

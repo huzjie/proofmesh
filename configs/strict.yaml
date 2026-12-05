@@ -1,0 +1,34 @@
+# Strict mode: nothing is accepted that has not passed every layer.
+#
+# Use this when the number you are about to quote matters more than the number
+# being high.  Compared with ``default.yaml`` it forbids acceptance on a
+# downgraded verification and turns off the "close enough" numeric tolerance.
+#
+# Expect pass@1 to fall.  That is the point.
+
+run:
+  name: strict
+  seed: 20261205
+  mode: strict
+  max_steps: 480
+  max_cost_usd: 60.0
+  max_wall_s: 1200.0
+  stop_on_first_accept: true
+
+policy:
+  frontier: gap_weighted
+  branch_factor: 2
+  branch_adaptive: true
+  refute_rounds: 3
+  refute_rate: 1.0
+  repair_depth: 4
+  max_attempts: 16
+  unreachable_grace: 16
+  abstain_when_unclosed: true
+
+verify:
+  max_depth: 96
+  require_all_steps: true
+  numeric_tolerance: 1.0e-12
+  allow_oracle: false
+  layers: local,numeric,global

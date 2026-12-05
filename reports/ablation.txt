@@ -1,0 +1,16 @@
+ablation             pass@1  delta_pp  d_halluc  d_honest
+baseline              0.710     +0.00    +0.000    +0.000
+no_verify_global      0.710     +0.00    +0.000    +0.000
+no_refute             0.710     +0.00    -0.030    +0.000
+frontier_dfs          0.710     +0.00    -0.015    +0.000
+weak_prover           0.677     -3.23    +0.097    +0.000
+weak_verifier         0.710     +0.00    +0.000    +0.000
+no_repair             0.710     +0.00    +0.000    +0.000
+
+  baseline           the reference configuration
+  no_verify_global   skip the global closure layer
+  no_refute          never attempt a refutation
+  frontier_dfs       depth-first instead of gap-weighted
+  weak_prover        prover skill 0.35
+  weak_verifier      verifier skill 0.45
+  no_repair          disable the repair loop

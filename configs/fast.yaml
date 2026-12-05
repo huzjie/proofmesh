@@ -1,0 +1,36 @@
+# Fast mode: trade some measurement quality for wall clock.
+#
+# Drops the global layer, halves the attempt budget and caps the run hard.  Use
+# it while iterating on a backend; do **not** quote numbers produced with it,
+# because without the global layer the system accepts proofs it has not fully
+# checked.
+#
+# That is a real, understood trade-off, not an optimisation - and writing it
+# down here is cheaper than rediscovering it later.
+
+run:
+  name: fast
+  seed: 20261205
+  mode: exploratory
+  max_steps: 60
+  max_cost_usd: 5.0
+  max_wall_s: 60.0
+  stop_on_first_accept: true
+
+policy:
+  frontier: breadth_first
+  branch_factor: 1
+  branch_adaptive: false
+  refute_rounds: 0
+  refute_rate: 0.0
+  repair_depth: 1
+  max_attempts: 5
+  unreachable_grace: 4
+  abstain_when_unclosed: true
+
+verify:
+  max_depth: 32
+  require_all_steps: false
+  numeric_tolerance: 1.0e-6
+  allow_oracle: true
+  layers: local,numeric

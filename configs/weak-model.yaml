@@ -1,0 +1,19 @@
+# What a weaker prover looks like.
+#
+# This is the configuration behind the "skill 0.35" point on the sweep curve.
+# Kept as a file because "the weak setting" gets referenced often enough that
+# everybody having their own version of it is worse than maintaining one.
+#
+# Expect: solve rate down a few points, hallucination rate up sharply, honest
+# abstain unchanged.  That last one is the interesting part - a weak model does
+# not lie more about *failing*, it just fails more while still admitting it.
+
+run:
+  name: weak-model
+  seed: 20261205
+  mode: verified
+  max_steps: 240
+
+agents:
+  prover: {skill: 0.35}
+  repairer: {skill: 0.45}

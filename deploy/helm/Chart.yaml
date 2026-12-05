@@ -1,0 +1,6 @@
+apiVersion: v2
+name: proofmesh
+description: A reproducible multi-agent proof search harness
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

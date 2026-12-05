@@ -1,0 +1,71 @@
+# A single-replica deployment.  Deliberately not scaled: the run store is a
+# filesystem volume, and horizontal scaling would need a shared backend that this
+# project does not ship.  Pretending otherwise in the manifest would be a lie
+# that surfaces as corrupted records.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: proofmesh
+  labels:
+    app: proofmesh
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: proofmesh
+  template:
+    metadata:
+      labels:
+        app: proofmesh
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: api
+          image: proofmesh:local
+          args: ["serve", "--config", "configs/default.yaml",
+                 "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PM_STORE_KIND
+              value: filesystem
+            - name: PM_STORE_ROOT
+              value: /data
+          volumeMounts:
+            - name: runs
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: runs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: proofmesh
+spec:
+  selector:
+    app: proofmesh
+  ports:
+    - port: 80
+      targetPort: 8000

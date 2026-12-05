@@ -1,0 +1,72 @@
+# Three jobs, in increasing order of cost.  The test job gates the other two so
+# that a broken push does not spend four minutes producing a benchmark table
+# nobody should trust.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: compile
+        run: python -m compileall -q proofmesh tests examples
+      - name: unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: doctor
+        run: python -m proofmesh doctor
+      - name: examples
+        run: |
+          for f in examples/0*.py; do
+            echo "--- $f"
+            python "$f" > /dev/null
+          done
+
+  bench:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: benchmark
+        run: |
+          python -m proofmesh bench --bundle all --format markdown
+          python -m proofmesh bench --bundle all --format json --out bench.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-json
+          path: bench.json
+          retention-days: 14
+
+  reproducibility:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: two runs must agree
+        run: |
+          python -m proofmesh bench --bundle core --format json --out a.json
+          python -m proofmesh bench --bundle core --format json --out b.json
+          python - <<'PY'
+          import json
+          a = json.load(open("a.json"))
+          b = json.load(open("b.json"))
+          assert a == b, "benchmark is not reproducible from the seed"
+          print("reproducible:", a["pass_at_1"])
+          PY

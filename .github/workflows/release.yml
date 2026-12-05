@@ -1,0 +1,38 @@
+# Tag-driven release: build the image and attach the benchmark tables to the
+# release.  The tables come from the same code as the tag, which is what makes
+# them worth attaching.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: tests
+        run: python -m unittest discover -s tests -t . 
+      - name: tables
+        run: |
+          mkdir -p release
+          python -m proofmesh bench --bundle all --format markdown --out release/bench.md
+          python -m proofmesh bench --bundle all --format json --out release/bench.json
+          python -m proofmesh sweep --axis agents.prover.skill \
+            --values 0.25,0.4,0.55,0.7,0.85,1.0 --bundle core > release/sweep.txt
+          python -m proofmesh ablate --bundle all > release/ablation.txt
+      - name: image
+        run: docker build -f deploy/Dockerfile -t proofmesh:${{ github.ref_name }} .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/bench.md
+            release/bench.json
+            release/sweep.txt
+            release/ablation.txt

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proofmesh"
+version = "1.0.0"
+description = "A reproducible multi-agent proof search harness with layered verification and a two-rate honesty ledger"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "proofmesh contributors" }]
+keywords = ["proof-search", "multi-agent", "verification", "benchmark", "llm-agents"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# No dependencies.  That is the project's contract, not an oversight - see
+# docs/adr/0001-no-dependencies.md.
+dependencies = []
+
+[project.optional-dependencies]
+# Intentionally empty.  Kept as a named group so that `pip install .[dev]` works
+# and prints nothing to install, rather than failing with "unknown extra".
+dev = []
+
+[project.urls]
+Documentation = "https://github.com/./proofmesh/blob/main/docs/architecture.md"
+Issues = "https://github.com/./proofmesh/issues"
+
+[project.scripts]
+proofmesh = "proofmesh.cli.main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["proofmesh*"]
+
+[tool.setuptools.package-data]
+"proofmesh" = ["py.typed"]

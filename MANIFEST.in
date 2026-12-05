@@ -1,0 +1,26 @@
+include README.md
+include INTRO.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+include CODE_OF_CONDUCT.md
+include pyproject.toml
+include Makefile
+
+recursive-include configs *.yaml
+recursive-include prompts *.md
+recursive-include docs *.md
+recursive-include recipes *.md
+recursive-include examples *.py
+recursive-include examples *.md
+recursive-include scripts *.sh
+recursive-include scripts *.py
+recursive-include deploy *
+recursive-include reports *.md
+recursive-include reports *.json
+recursive-include reports *.txt
+
+global-exclude __pycache__
+global-exclude *.py[cod]
+global-exclude *.pyc

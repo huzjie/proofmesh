@@ -1,0 +1,27 @@
+# .dockerignore — keep the build context to what the runtime needs
+_gen/
+tests/
+examples/
+reports/
+docs/
+recipes/
+prompts/
+*.md
+!README.md
+!INTRO.md
+.git/
+.github/
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+runs/
+data/
+proofmesh-store/
+.DS_Store
+Thumbs.db
